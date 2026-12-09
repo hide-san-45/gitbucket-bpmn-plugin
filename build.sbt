@@ -4,3 +4,32 @@ scalaVersion := "2.13.18"
 gitbucketVersion := "4.48.0"
 
 libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % Test
+
+import scala.sys.process._
+
+lazy val frontendBuild = taskKey[File]("Build the bundled BPMN viewer frontend")
+
+frontendBuild := {
+  val frontendDirectory = baseDirectory.value / "frontend"
+
+  Seq(Seq("npm", "ci"), Seq("npm", "run", "build")).foreach { command =>
+    val exitCode = Process(command, frontendDirectory).!
+    if (exitCode != 0) {
+      sys.error(s"${command.mkString(" ")} failed with exit code $exitCode")
+    }
+  }
+
+  val outputDirectory = frontendDirectory / "dist"
+  if (!outputDirectory.isDirectory) {
+    sys.error(s"Frontend build did not create ${outputDirectory.getAbsolutePath}")
+  }
+  outputDirectory
+}
+
+Compile / resourceGenerators += Def.task {
+  val frontendOutput = frontendBuild.value
+  val resourceDirectory = (Compile / resourceManaged).value / "bpmn-plugin"
+  IO.delete(resourceDirectory)
+  IO.copyDirectory(frontendOutput, resourceDirectory)
+  (resourceDirectory ** "*").get.filter(_.isFile)
+}.taskValue

@@ -8,5 +8,7 @@ class PluginSpec extends AnyFunSuite {
     assert(plugin.pluginName == "BPMN Plugin")
     assert(plugin.description == "GitBucket BPMN plugin")
     assert(plugin.versions.size == 1)
+    assert(plugin.controllers.map(_._1) == Seq("/bpmn"))
+    assert(plugin.assetsMappings == Seq("/bpmn-plugin/" -> "bpmn-plugin/"))
   }
 }
