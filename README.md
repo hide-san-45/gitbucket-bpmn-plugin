@@ -1,8 +1,8 @@
 # gitbucket-bpmn-plugin
 
-GitBucket 4.48.0 向けの BPMN 2.0 プラグインです。Phase 3 では、bpmn-js
-Viewer を使った読み取り専用の図表示と、ログイン必須のサンプルページを提供します。
-リポジトリ内ファイルの参照・編集・保存はまだ実装していません。
+GitBucket 4.48.0 向けの BPMN 2.0 プラグインです。リポジトリ内の `.bpmn` と
+`.bpmn20.xml` をファイル閲覧ページ上で読み取り専用表示し、図と XML ソースを切り替えられます。
+編集・保存機能はありません。統合用のサンプルページ `/bpmn/` も引き続き利用できます。
 
 ## 必要環境
 
@@ -33,7 +33,7 @@ sbt は frontend の依存関係を `npm ci` で再現し、Viewer のビルド�
 生成される JAR は次の場所です。
 
 ```text
-target/scala-2.13/gitbucket-bpmn-plugin-0.1.0-SNAPSHOT.jar
+target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar
 ```
 
 ## GitBucket での確認
@@ -48,4 +48,6 @@ target/scala-2.13/gitbucket-bpmn-plugin-0.1.0-SNAPSHOT.jar
 ページは GitBucket のログイン状態を確認します。Viewer の JS、CSS、サンプル XML は
 GitBucket 4.48.0 の plugin-assets route から配信されます。
 
-詳細は [Phase 3 統合ドキュメント](./docs/phase3-bpmn-js-integration.md) を参照してください。
+設計、認可、エラー処理、検証状況は
+[Phase 5 ブラウザー描画ドキュメント](./docs/phase5-bpmn-browser-rendering.md) を参照してください。
+Viewer コンポーネントの経緯は [Phase 3 統合ドキュメント](./docs/phase3-bpmn-js-integration.md) を参照してください。

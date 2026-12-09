@@ -1,21 +1,15 @@
-html,
-body {
+.bpmn-sample-page {
   min-height: 100%;
   margin: 0;
-}
-
-body {
   color: #24292f;
   font-family: sans-serif;
-}
-
-main {
   margin: 1.5rem auto;
   max-width: 1200px;
   padding: 0 1rem;
 }
 
-.bpmn-canvas {
+.bpmn-sample-page .bpmn-canvas,
+.bpmn-file-viewer .bpmn-canvas {
   background: #fff;
   border: 1px solid #d0d7de;
   height: min(75vh, 760px);
@@ -24,7 +18,54 @@ main {
   width: 100%;
 }
 
-.bpmn-viewer-error {
+.bpmn-file-viewer {
+  color: #24292f;
+  width: 100%;
+}
+
+.bpmn-mode-tabs {
+  border-bottom: 1px solid #d0d7de;
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.bpmn-mode-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+}
+
+.bpmn-mode-tabs button[aria-selected="true"] {
+  border-bottom-color: #0969da;
+  font-weight: 600;
+}
+
+.bpmn-status {
+  margin: 0.5rem 0;
+}
+
+.bpmn-asset-fallback {
+  margin: 0.5rem 0;
+}
+
+.bpmn-file-viewer .bpmn-source {
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  box-sizing: border-box;
+  max-height: min(75vh, 760px);
+  min-height: 420px;
+  overflow: auto;
+  padding: 1rem;
+  white-space: pre;
+  width: 100%;
+}
+
+.bpmn-file-viewer .bpmn-viewer-error {
   background: #ffebe9;
   border: 1px solid #cf222e;
   color: #82071e;
@@ -34,4 +75,13 @@ main {
   right: 1rem;
   top: 1rem;
   z-index: 10;
+}
+
+@media (max-width: 640px) {
+  .bpmn-sample-page .bpmn-canvas,
+  .bpmn-file-viewer .bpmn-canvas,
+  .bpmn-file-viewer .bpmn-source {
+    height: 65vh;
+    min-height: 320px;
+  }
 }

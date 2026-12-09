@@ -1,17 +1,18 @@
 import BpmnViewer from './BpmnViewer.js';
+import { mountBpmnFileViewer } from './BpmnFileViewer.js';
 import 'bpmn-js/dist/assets/diagram-js.css';
 import 'bpmn-js/dist/assets/bpmn-js.css';
 import 'bpmn-js/dist/assets/bpmn-font/css/bpmn.css';
 import './styles.css';
 
-const canvas = document.querySelector('#bpmn-canvas');
-const status = document.querySelector('#bpmn-status');
+const sampleCanvas = document.querySelector('#bpmn-canvas');
+const sampleStatus = document.querySelector('#bpmn-status');
 const sampleUrl = document.querySelector('meta[name="bpmn-sample-url"]')?.content;
 
-if (canvas && status && sampleUrl) {
-  const viewer = new BpmnViewer(canvas);
+if (sampleCanvas && sampleStatus && sampleUrl) {
+  const viewer = new BpmnViewer(sampleCanvas);
   window.addEventListener('pagehide', () => viewer.destroy(), { once: true });
-  status.textContent = '図を読み込み中です。';
+  sampleStatus.textContent = '図を読み込み中です。';
 
   fetch(sampleUrl, { credentials: 'same-origin' })
     .then((response) => {
@@ -22,9 +23,12 @@ if (canvas && status && sampleUrl) {
     })
     .then((xml) => viewer.loadXML(xml))
     .then(() => {
-      status.textContent = '図を表示しました。';
+      sampleStatus.textContent = '図を表示しました。';
     })
     .catch((error) => {
-      status.textContent = error.message || 'BPMN図を読み込めませんでした。';
+      console.error('Unable to load the BPMN sample.', error);
+      sampleStatus.textContent = 'BPMN 図を読み込めませんでした。';
     });
 }
+
+document.querySelectorAll('[data-bpmn-file-viewer]').forEach(mountBpmnFileViewer);

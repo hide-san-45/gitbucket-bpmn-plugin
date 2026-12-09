@@ -21,7 +21,7 @@ class BpmnViewerController extends ControllerBase {
          |  <link rel="stylesheet" href="$assetBase/assets/viewer.css">
          |</head>
          |<body>
-         |  <main>
+         |  <main class="bpmn-sample-page">
          |    <h1>BPMN Viewer</h1>
          |    <p id="bpmn-status" role="status" aria-live="polite">図を読み込み中です。</p>
          |    <div id="bpmn-canvas" class="bpmn-canvas"></div>

@@ -44,7 +44,7 @@ describe('BpmnViewer', () => {
     expect(instances[0].zoom).toHaveBeenCalledWith('fit-viewport');
   });
 
-  it('shows a safe user-facing message and rejects invalid BPMN XML', async () => {
+  it('shows a generic safe error and rejects invalid BPMN XML', async () => {
     const error = new Error('<script>alert(1)</script>');
     instances[0].importXML.mockRejectedValue(error);
 
@@ -52,7 +52,8 @@ describe('BpmnViewer', () => {
 
     const message = container.querySelector('[role="alert"]');
     expect(message.hidden).toBe(false);
-    expect(message.textContent).toContain(error.message);
+    expect(message.textContent).toContain('ソース表示を利用できます');
+    expect(message.textContent).not.toContain(error.message);
     expect(message.querySelector('script')).toBeNull();
   });
 
@@ -69,11 +70,18 @@ describe('BpmnViewer', () => {
     expect(container.querySelector('[role="alert"]').hidden).toBe(true);
   });
 
-  it('rejects empty XML and reports the validation error', async () => {
+  it('fits the diagram again when the diagram mode is shown after source mode', async () => {
+    await viewer.loadXML(validXml);
+    viewer.fit();
+
+    expect(instances[0].zoom).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects empty XML and reports a generic user-facing error', async () => {
     await expect(viewer.loadXML('  ')).rejects.toThrow('non-empty string');
 
     expect(container.querySelector('[role="alert"]').textContent)
-      .toContain('non-empty string');
+      .toContain('ソース表示を利用できます');
   });
 
   it('destroys the viewer once and rejects subsequent loads', async () => {

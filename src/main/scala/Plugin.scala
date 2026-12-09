@@ -10,6 +10,11 @@ class Plugin extends gitbucket.core.plugin.Plugin {
     "/bpmn" -> new BpmnViewerController
   )
 
+  override val renderers = Seq(
+    "bpmn" -> new BpmnFileRenderer,
+    "xml" -> new BpmnFileRenderer
+  )
+
   override val assetsMappings = Seq(
     "/bpmn-plugin/" -> "bpmn-plugin/"
   )

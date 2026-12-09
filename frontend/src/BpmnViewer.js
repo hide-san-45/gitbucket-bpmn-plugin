@@ -32,7 +32,7 @@ export default class BpmnViewer {
 
         const result = await this.viewer.importXML(xml);
         if (!this.destroyed) {
-          this.viewer.get('canvas').zoom('fit-viewport');
+          this.fit();
         }
         return result;
       } catch (error) {
@@ -57,16 +57,19 @@ export default class BpmnViewer {
     this.viewer.destroy();
   }
 
+  fit() {
+    if (!this.destroyed) {
+      this.viewer.get('canvas').zoom('fit-viewport');
+    }
+  }
+
   _clearError() {
     this.errorElement.hidden = true;
     this.errorElement.textContent = '';
   }
 
-  _showError(error) {
-    const detail = error && typeof error.message === 'string'
-      ? error.message
-      : String(error);
-    this.errorElement.textContent = `BPMN図を表示できませんでした。${detail}`;
+  _showError() {
+    this.errorElement.textContent = '図を表示できませんでした。ソース表示を利用できます。';
     this.errorElement.hidden = false;
   }
 }
