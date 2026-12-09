@@ -12,14 +12,67 @@
 .bpmn-file-viewer .bpmn-canvas {
   background: #fff;
   border: 1px solid #d0d7de;
+  box-sizing: border-box;
   height: min(75vh, 760px);
-  min-height: 420px;
+  min-height: 400px;
+  overflow: hidden;
   position: relative;
   width: 100%;
 }
 
+.bpmn-viewer-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.bpmn-viewer-control {
+  background: #fff;
+  border: 1px solid #8c959f;
+  border-radius: 0.25rem;
+  color: #24292f;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.4;
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.bpmn-viewer-control:hover {
+  background: #f6f8fa;
+}
+
+.bpmn-viewer-control:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.bpmn-viewer-zoom {
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.bpmn-canvas .djs-container {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bpmn-canvas .djs-container:active {
+  cursor: grabbing;
+}
+
+.bpmn-canvas .djs-container svg:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: -2px;
+}
+
 .bpmn-file-viewer {
   color: #24292f;
+  min-width: 0;
   width: 100%;
 }
 
@@ -82,6 +135,6 @@
   .bpmn-file-viewer .bpmn-canvas,
   .bpmn-file-viewer .bpmn-source {
     height: 65vh;
-    min-height: 320px;
+    min-height: 400px;
   }
 }

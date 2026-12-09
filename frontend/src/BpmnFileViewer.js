@@ -29,11 +29,15 @@ export function mountBpmnFileViewer(root) {
   let viewer;
   let loaded = false;
   let destroyed = false;
+  const modeListeners = [];
 
   const setMode = (mode) => {
     const showDiagram = mode === 'diagram';
     diagram.hidden = !showDiagram;
     source.hidden = showDiagram;
+    if (viewer?.toolbarElement) {
+      viewer.toolbarElement.hidden = !showDiagram;
+    }
 
     buttons.forEach((button) => {
       const selected = button.dataset.bpmnMode === mode;
@@ -46,7 +50,9 @@ export function mountBpmnFileViewer(root) {
   };
 
   buttons.forEach((button) => {
-    button.addEventListener('click', () => setMode(button.dataset.bpmnMode));
+    const listener = () => setMode(button.dataset.bpmnMode);
+    button.addEventListener('click', listener);
+    modeListeners.push([button, listener]);
   });
 
   try {
@@ -76,7 +82,15 @@ export function mountBpmnFileViewer(root) {
   }
 
   const onPageHide = () => {
+    if (destroyed) {
+      return;
+    }
+
     destroyed = true;
+    initializedRoots.delete(root);
+    modeListeners.forEach(([button, listener]) => {
+      button.removeEventListener('click', listener);
+    });
     viewer?.destroy();
     window.removeEventListener('pagehide', onPageHide);
   };

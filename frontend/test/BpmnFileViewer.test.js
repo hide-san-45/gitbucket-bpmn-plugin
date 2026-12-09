@@ -7,11 +7,14 @@ vi.mock('../src/BpmnViewer.js', () => ({
   default: class {
     constructor(container) {
       this.container = container;
+      this.toolbarElement = document.createElement('div');
+      this.toolbarElement.className = 'bpmn-viewer-toolbar';
+      container.parentNode?.insertBefore(this.toolbarElement, container);
       this.loadXML = vi.fn(() => (
         failures.length ? Promise.reject(failures[0]) : Promise.resolve({ warnings: [] })
       ));
       this.fit = vi.fn();
-      this.destroy = vi.fn();
+      this.destroy = vi.fn(() => this.toolbarElement.remove());
       instances.push(this);
     }
   },
@@ -72,11 +75,13 @@ describe('BpmnFileViewer', () => {
     sourceTab.click();
     expect(diagram.hidden).toBe(true);
     expect(source.hidden).toBe(false);
+    expect(instances[0].toolbarElement.hidden).toBe(true);
     expect(sourceTab.getAttribute('aria-selected')).toBe('true');
 
     diagramTab.click();
     expect(diagram.hidden).toBe(false);
     expect(source.hidden).toBe(true);
+    expect(instances[0].toolbarElement.hidden).toBe(false);
     expect(instances[0].fit).toHaveBeenCalledTimes(1);
   });
 
@@ -99,7 +104,7 @@ describe('BpmnFileViewer', () => {
     logError.mockRestore();
   });
 
-  it('does not initialize the same viewer root twice and destroys it on pagehide', () => {
+  it('does not initialize the same viewer root twice and cleans up on pagehide', () => {
     const root = createViewerRoot();
     document.body.appendChild(root);
 
@@ -109,5 +114,7 @@ describe('BpmnFileViewer', () => {
     expect(instances).toHaveLength(1);
     window.dispatchEvent(new Event('pagehide'));
     expect(instances[0].destroy).toHaveBeenCalledTimes(1);
+    root.querySelector('[data-bpmn-mode="source"]').click();
+    expect(root.querySelector('[data-bpmn-source]').hidden).toBe(true);
   });
 });
