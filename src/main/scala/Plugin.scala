@@ -1,0 +1,8 @@
+import io.github.gitbucket.solidbase.model.Version
+
+class Plugin extends gitbucket.core.plugin.Plugin {
+  override val pluginId = "bpmn"
+  override val pluginName = "BPMN Plugin"
+  override val description = "GitBucket BPMN plugin"
+  override val versions = List(new Version("0.1.0"))
+}
