@@ -45,15 +45,15 @@ target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar
 ## Verify in GitBucket
 
 Place the generated JAR in the `plugins` directory under the GitBucket home
-directory, then restart GitBucket. While logged in, open the following page to
-view the bundled sample diagram:
+directory, then restart GitBucket. ~~While logged in, open the following page to
+view the bundled sample diagram:~~
 
 ```text
 <GitBucket context path>/bpmn/
 ```
 
-The page checks the GitBucket login state. The Viewer JavaScript, CSS, and sample
-XML are served from the GitBucket 4.48.0 plugin-assets route.
+The page checks the GitBucket login state. ~~The Viewer JavaScript, CSS, and sample
+XML are served from the GitBucket 4.48.0 plugin-assets route.~~
 
 For design, authorization, error handling, and verification details, see the
 [Phase 5 browser rendering documentation](./docs/phase5-bpmn-browser-rendering.md).
