@@ -12,22 +12,22 @@ const sampleUrl = document.querySelector('meta[name="bpmn-sample-url"]')?.conten
 if (sampleCanvas && sampleStatus && sampleUrl) {
   const viewer = new BpmnViewer(sampleCanvas);
   window.addEventListener('pagehide', () => viewer.destroy(), { once: true });
-  sampleStatus.textContent = '図を読み込み中です。';
+  sampleStatus.textContent = 'Loading BPMN diagram...';
 
   fetch(sampleUrl, { credentials: 'same-origin' })
     .then((response) => {
       if (!response.ok) {
-        throw new Error(`サンプル図の取得に失敗しました (HTTP ${response.status})。`);
+        throw new Error(`Failed to load the BPMN sample (HTTP ${response.status}).`);
       }
       return response.text();
     })
     .then((xml) => viewer.loadXML(xml))
     .then(() => {
-      sampleStatus.textContent = '図を表示しました。';
+      sampleStatus.textContent = 'BPMN diagram loaded.';
     })
     .catch((error) => {
       console.error('Unable to load the BPMN sample.', error);
-      sampleStatus.textContent = 'BPMN 図を読み込めませんでした。';
+      sampleStatus.textContent = 'Failed to load the BPMN diagram.';
     });
 }
 

@@ -62,23 +62,23 @@ export function mountBpmnFileViewer(root) {
     if (fallback) {
       fallback.hidden = true;
     }
-    status.textContent = '図を読み込み中です。';
+    status.textContent = 'Loading BPMN diagram...';
     viewer.loadXML(xml)
       .then(() => {
         loaded = true;
         if (!destroyed) {
-          status.textContent = '図を表示しました。';
+          status.textContent = 'BPMN diagram loaded.';
         }
       })
       .catch((error) => {
         console.error('Unable to render BPMN XML.', error);
         if (!destroyed) {
-          status.textContent = '図を表示できませんでした。ソース表示を利用できます。';
+          status.textContent = 'Failed to render the BPMN diagram. You can still view the source.';
         }
       });
   } catch (error) {
     console.error('Unable to initialize the BPMN viewer.', error);
-    status.textContent = 'BPMN ファイルを読み込めませんでした。';
+    status.textContent = 'Failed to load the BPMN file.';
   }
 
   const onPageHide = () => {

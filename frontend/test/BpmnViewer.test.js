@@ -154,7 +154,8 @@ describe('BpmnViewer', () => {
 
     const message = container.querySelector('[role="alert"]');
     expect(message.hidden).toBe(false);
-    expect(message.textContent).toContain('ソース表示を利用できます');
+    expect(message.textContent)
+      .toBe('Failed to render the BPMN diagram. You can still view the source.');
     expect(message.textContent).not.toContain(error.message);
     expect(message.querySelector('script')).toBeNull();
   });
@@ -298,11 +299,18 @@ describe('BpmnViewer', () => {
 
   it('provides working accessible toolbar controls', () => {
     const toolbar = wrapper.querySelector('[role="toolbar"]');
-    toolbar.querySelector('[aria-label="拡大"]').click();
+    expect(toolbar.getAttribute('aria-label')).toBe('BPMN viewer controls');
+
+    const controls = [...toolbar.querySelectorAll('button')];
+    expect(controls.map((button) => button.getAttribute('aria-label')))
+      .toEqual(['Zoom Out', 'Zoom In', 'Fit to Viewport', 'Reset View']);
+    expect(controls.map((button) => button.title))
+      .toEqual(['Zoom Out', 'Zoom In', 'Fit to Viewport', 'Reset View']);
+
+    toolbar.querySelector('[aria-label="Zoom In"]').click();
 
     expect(viewer.zoomDisplay.textContent).toBe('120%');
-    expect(toolbar.querySelector('[aria-label="図全体を表示"]').title).toBe('図全体を表示');
-    expect(toolbar.querySelector('[aria-label="拡大率"]').textContent).toBe('120%');
+    expect(toolbar.querySelector('[aria-label="Zoom level"]').textContent).toBe('120%');
   });
 
   it('refreshes the canvas after visible resizes and disconnects on destruction', () => {
@@ -323,7 +331,7 @@ describe('BpmnViewer', () => {
     await expect(viewer.loadXML('  ')).rejects.toThrow('non-empty string');
 
     expect(container.querySelector('[role="alert"]').textContent)
-      .toContain('ソース表示を利用できます');
+      .toBe('Failed to render the BPMN diagram. You can still view the source.');
   });
 
   it('destroys the viewer once and rejects subsequent loads', async () => {

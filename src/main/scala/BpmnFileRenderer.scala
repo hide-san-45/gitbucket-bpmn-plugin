@@ -34,13 +34,13 @@ class BpmnFileRenderer extends Renderer {
 
     Html(
       s"""<section class="bpmn-file-viewer" data-bpmn-file-viewer>
-         |  <div class="bpmn-mode-tabs" role="tablist" aria-label="BPMN 表示モード">
-         |    <button type="button" role="tab" aria-selected="true" data-bpmn-mode="diagram">図</button>
-         |    <button type="button" role="tab" aria-selected="false" data-bpmn-mode="source">ソース</button>
+         |  <div class="bpmn-mode-tabs" role="tablist" aria-label="BPMN display mode">
+         |    <button type="button" role="tab" aria-selected="true" data-bpmn-mode="diagram">Diagram</button>
+         |    <button type="button" role="tab" aria-selected="false" data-bpmn-mode="source">Source</button>
          |  </div>
-         |  <p class="bpmn-status" data-bpmn-status role="status" aria-live="polite">図を読み込み中です。</p>
+         |  <p class="bpmn-status" data-bpmn-status role="status" aria-live="polite">Loading BPMN diagram...</p>
          |  <p class="bpmn-asset-fallback" data-bpmn-fallback>
-         |    Viewer を読み込めない場合は<a href="${escapeHtmlAttribute(rawUrl)}">GitBucket で XML を開く</a>ことができます。
+         |    If the viewer cannot be loaded, you can <a href="${escapeHtmlAttribute(rawUrl)}">open the XML in GitBucket</a>.
          |  </p>
          |  <div class="bpmn-canvas" data-bpmn-diagram></div>
          |  <pre class="bpmn-source" data-bpmn-source hidden><code></code></pre>
@@ -54,8 +54,8 @@ class BpmnFileRenderer extends Renderer {
   private def oversizedPage(request: RenderRequest): Html = {
     Html(
       s"""<section class="bpmn-file-viewer">
-         |  <p role="status">この BPMN ファイルは表示上限の 5 MiB を超えているため、図として表示できません。</p>
-         |  <a href="${escapeHtmlAttribute(rawFileUrl(request))}">GitBucket でファイルを開く</a>
+         |  <p role="status">This BPMN file exceeds the 5 MiB display limit and cannot be rendered as a diagram.</p>
+         |  <a href="${escapeHtmlAttribute(rawFileUrl(request))}">Open the file in GitBucket</a>
          |</section>""".stripMargin
     )
   }

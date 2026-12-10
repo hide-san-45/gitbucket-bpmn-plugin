@@ -1,79 +1,101 @@
-# Phase 6: BPMN Viewer のズームとパン
+# Phase 6: BPMN Viewer Zoom and Pan
 
-## 実装概要
+## Implementation Overview
 
-既存の読み取り専用 Viewer を維持したまま、Viewer コンテナーの直前に操作ツールバーを追加します。
-ファイル閲覧画面では Diagram モードだけにツールバーを表示し、Source/Diagram 切替時は隠れている
-コンテナーに対して fit を実行しません。サンプルページも同じ `BpmnViewer` のツールバーを使います。
+The existing read-only Viewer is retained, with a control toolbar added before
+the Viewer container. In file views the toolbar is shown only in Diagram mode,
+and fit is not run against the hidden container during Source/Diagram
+switching. The sample page uses the same `BpmnViewer` toolbar.
 
-図の表示領域は幅100%、高さ `min(75vh, 760px)`、最小高さ400pxで固定し、外側への描画を隠します。
-モバイル幅では高さを65vhに調整します。bpmn.io watermark や GitBucket のグローバル CSS は変更しません。
+The diagram viewport is full width, has a height of `min(75vh, 760px)` and a
+minimum height of 400px, and clips overflow. On mobile screens its height is
+adjusted to 65vh. The bpmn.io watermark and GitBucket global CSS are not
+modified.
 
-## bpmn-js / diagram-js API
+## bpmn-js / diagram-js APIs
 
-依存バージョンは bpmn-js 18.33.1、diagram-js 15.30.1 です。bpmn-js の標準 `Viewer` は
-ナビゲーションモジュールを含まないため、diagram-js の公式 `MoveCanvas` モジュールを
-`additionalModules` で追加します。図にフォーカスがある状態で図要素をドラッグすると Canvas が移動し、
-モジュール側でドラッグ中の選択やクリック誤作動を抑止します。
+Dependency versions are bpmn-js 18.33.1 and diagram-js 15.30.1. The standard
+bpmn-js `Viewer` does not include the navigation module, so the official
+diagram-js `MoveCanvas` module is added through `additionalModules`. When the
+diagram has focus, dragging a diagram element moves the Canvas. The module
+prevents selection during dragging and accidental clicks.
 
-ズームは `viewer.get('canvas')` で取得した Canvas の公開 API を使用します。
+Zoom uses the public Canvas API obtained through `viewer.get('canvas')`.
 
-- 拡大・縮小: `canvas.zoom(scale, point)`。倍率は1操作あたり1.2倍、最小0.2、最大5。
-- Fit: `canvas.zoom('fit-viewport')`。結果が最小値を下回る場合は0.2に制限。
-- Reset: `canvas.viewbox(box)` で図の中心とビューポート中心を合わせ、倍率を1にする。
-- 拡大率表示: `canvas.zoom()` で実倍率を取得し、`canvas.viewbox.changed` ごとに表示を更新。
+- Zoom in/out: `canvas.zoom(scale, point)`. Each action changes the zoom by a
+  factor of 1.2; the minimum is 0.2 and the maximum is 5.
+- Fit: `canvas.zoom('fit-viewport')`. If the result is below the minimum, it is
+  limited to 0.2.
+- Reset: `canvas.viewbox(box)` centers the diagram in the viewport and sets the
+  zoom to 1.
+- Zoom level display: `canvas.zoom()` returns the actual zoom level, and the
+  display is updated on each `canvas.viewbox.changed` event.
 
-Wheel zoom は Viewer コンテナーにのみイベントを登録し、Ctrl が押された場合に限り
-`preventDefault()` してポインター位置を基準にズームします。通常のホイールはページスクロールに委ねます。
-diagram-js の `ZoomScroll` は無修飾ホイールも捕捉するため有効化していません。
+Wheel zoom registers events only on the Viewer container. It calls
+`preventDefault()` and zooms around the pointer only while Ctrl is pressed.
+Normal wheel scrolling remains available to the page. diagram-js's
+`ZoomScroll` is not enabled because it also captures unmodified wheel events.
 
-## 操作とアクセシビリティ
+## Controls and Accessibility
 
-ツールバーは縮小、拡大率、拡大、Fit、Reset の順で表示し、各ボタンに日本語の accessible name と
-tooltip を設定します。Tab でボタンを移動でき、フォーカス表示も用意しています。Viewer の Canvas に
-フォーカスがある場合のみ `+` / `-` / `0` / `f` を処理し、テキスト入力や contenteditable 内の入力は
-横取りしません。
+The toolbar order is Zoom Out, zoom level, Zoom In, Fit, and Reset. Each button
+has an English accessible name and tooltip. Buttons are reachable with Tab and
+have a visible focus indicator. The `+`, `-`, `0`, and `f` shortcuts are
+handled only when the Viewer Canvas has focus; text inputs and
+contenteditable areas are not intercepted.
 
-Canvas には grab/grabbing カーソルと選択抑止を適用します。これらのスタイルと toolbar は
-プラグイン固有クラスに限定しています。
+The Canvas uses grab/grabbing cursors and suppresses selection. These styles
+and the toolbar are scoped to plugin-specific classes.
 
-## ライフサイクル
+## Lifecycle
 
-- Viewer が XML を読み込んだ後に fit し、図を描画します。
-- Source モードでは Diagram と toolbar を隠し、Diagram に戻ったときに表示領域へ fit します。
-- ResizeObserver が利用可能なら可視 Canvas のサイズ変更を通知し、非表示中のサイズ計算を避けます。
-  非対応環境では `window.resize` を使います。
-- Viewer の破棄時に wheel / keyboard / viewbox の listener、ResizeObserver、toolbar を解放します。
-- ファイル Viewer は `pagehide` 時にモード切替 listener も解除します。
+- The Viewer fits and draws the diagram after loading XML.
+- Source mode hides the Diagram and toolbar. Returning to Diagram fits the
+  viewport.
+- When available, ResizeObserver notifies the visible Canvas of size changes
+  and avoids calculating sizes while hidden. Unsupported environments use
+  `window.resize`.
+- Destroying the Viewer removes wheel, keyboard, and viewbox listeners,
+  ResizeObserver, and the toolbar.
+- The file Viewer also removes mode-switch listeners on `pagehide`.
 
-## 検証状況
+## Verification Status
 
-### 自動テスト
+### Automated Tests
 
-Frontend 単体テストでは、ズーム段階と上下限、Fit/Reset、表示倍率、ポインター中心の Ctrl+Wheel、
-通常 Wheel の非抑止、ショートカットと入力欄の除外、ツールバー操作、ResizeObserver と破棄時の
-listener cleanup、Diagram/Source 切替を検証します。MoveCanvas モジュールのテストでは synthetic mouse
-events を使用します。テスト全体として bpmn-js 本体と Canvas は mock しており、実ブラウザーでの
-描画・マウスドラッグ挙動を検証するものではありません。
+Frontend unit tests cover zoom steps and bounds, Fit/Reset, zoom-level display,
+Ctrl+Wheel zoom around the pointer, normal wheel behavior, shortcuts and
+input-field exclusions, toolbar controls, ResizeObserver and listener cleanup
+on destruction, and Diagram/Source switching. MoveCanvas tests use synthetic
+mouse events. The test suite mocks bpmn-js and Canvas; it does not verify actual
+rendering or mouse dragging in a browser.
 
-2026-12-09 の実行結果:
+Recorded results from 2026-12-09:
 
 - `cd frontend && npm test`: 19 tests passed
-- `cd frontend && npm run build`: 成功
-- `sbt clean compile test package`: 成功、Scala tests 2 passed
-- 生成 JAR: `target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar`
-- JAR 内容: Viewer JS/CSS、bpmn-js fonts、sample BPMN、license を確認
-- GitBucket 実環境: 未検証。ローカルブラウザーから一時検証ページに接続できず、実ブラウザー操作も未検証
+- `cd frontend && npm run build`: passed
+- `sbt clean compile test package`: passed; 2 Scala tests passed
+- Generated JAR: `target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar`
+- JAR contents: verified Viewer JS/CSS, bpmn-js fonts, sample BPMN, and license
+- Live GitBucket environment: not verified. A local browser could not connect
+  to the temporary verification page, and actual browser interaction was not
+  tested.
 
-### 実環境での未検証項目
+### Items Not Verified in a Live Environment
 
-この作業では GitBucket 4.48.0 の実行環境を使ったブラウザー確認を実施していません。JAR 配備後に
-以下を手動確認してください。
+Browser verification against GitBucket 4.48.0 was not performed. After
+deploying the JAR, manually verify:
 
-1. 大小の BPMN 図で Fit、拡大、縮小、Reset と倍率表示を確認する。
-2. 図要素上のマウスドラッグで移動でき、ドラッグによる遷移が起きないことを確認する。
-3. Ctrl+Wheel は Viewer 上だけでズームし、通常 Wheel は GitBucket ページをスクロールすることを確認する。
-4. Source/Diagram 切替、ブラウザーサイズ変更、ページ遷移後の console error の有無を確認する。
-5. Tab / Shift+Tab、ツールチップ、フォーカス表示、ショートカットを確認する。
+1. Fit, zoom in/out, Reset, and zoom-level display with small and large BPMN
+   diagrams.
+2. Diagram elements can be moved by dragging and dragging does not trigger
+   navigation.
+3. Ctrl+Wheel zooms only over the Viewer, while normal wheel input scrolls the
+   GitBucket page.
+4. Source/Diagram switching, browser resizing, and absence of console errors
+   after page navigation.
+5. Tab/Shift+Tab navigation, tooltips, focus indicators, and keyboard
+   shortcuts.
 
-GitBucket 4.48.0 のブラウザーでの操作性・互換性、および実際のドラッグ挙動は未検証です。
+Usability and compatibility in a GitBucket 4.48.0 browser, including actual
+drag behavior, remain unverified.

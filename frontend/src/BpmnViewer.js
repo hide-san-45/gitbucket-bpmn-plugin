@@ -180,17 +180,17 @@ export default class BpmnViewer {
     const toolbar = document.createElement('div');
     toolbar.className = 'bpmn-viewer-toolbar';
     toolbar.setAttribute('role', 'toolbar');
-    toolbar.setAttribute('aria-label', 'BPMN 図の表示操作');
+    toolbar.setAttribute('aria-label', 'BPMN viewer controls');
 
-    const zoomOutButton = this._createButton('−', '縮小', () => this.zoomOut());
+    const zoomOutButton = this._createButton('−', 'Zoom Out', () => this.zoomOut());
     const zoomDisplay = document.createElement('output');
     zoomDisplay.className = 'bpmn-viewer-zoom';
-    zoomDisplay.setAttribute('aria-label', '拡大率');
+    zoomDisplay.setAttribute('aria-label', 'Zoom level');
     zoomDisplay.setAttribute('aria-live', 'polite');
     zoomDisplay.textContent = '100%';
-    const zoomInButton = this._createButton('+', '拡大', () => this.zoomIn());
-    const fitButton = this._createButton('Fit', '図全体を表示', () => this.fit());
-    const resetButton = this._createButton('Reset', '拡大率を100%に戻す', () => this.resetZoom());
+    const zoomInButton = this._createButton('+', 'Zoom In', () => this.zoomIn());
+    const fitButton = this._createButton('Fit', 'Fit to Viewport', () => this.fit());
+    const resetButton = this._createButton('Reset', 'Reset View', () => this.resetZoom());
 
     this.zoomDisplay = zoomDisplay;
     toolbar.append(zoomOutButton, zoomDisplay, zoomInButton, fitButton, resetButton);
@@ -242,7 +242,7 @@ export default class BpmnViewer {
   }
 
   _showError() {
-    this.errorElement.textContent = '図を表示できませんでした。ソース表示を利用できます。';
+    this.errorElement.textContent = 'Failed to render the BPMN diagram. You can still view the source.';
     this.errorElement.hidden = false;
   }
 }

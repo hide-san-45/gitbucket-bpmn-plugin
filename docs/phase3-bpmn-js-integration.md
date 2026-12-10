@@ -1,40 +1,44 @@
-# Phase 3: bpmn-js Viewer 統合
+# Phase 3: bpmn-js Viewer Integration
 
-## 概要とアーキテクチャ
+## Overview and Architecture
 
-- Scala 側は `/bpmn` にサンプル表示ページを登録します。ページは
-  `ControllerBase` の `context.loginAccount` を確認し、未ログイン利用者には
-  GitBucket 標準の `Unauthorized` 応答を返します。
-- ブラウザー側は GitBucket の `/plugin-assets` route から Viewer の JavaScript、
-  CSS、サンプル BPMN XML を取得します。CDN や外部実行時依存はありません。
-- Viewer コンポーネントは GitBucket API に依存せず、DOM 要素と BPMN XML 文字列を
- 受け取る再利用可能な読み取り専用モジュールです。
-- サンプルページは統合確認用です。Git リポジトリ内のファイル取得は Phase 4 以降です。
+- The Scala side registers a sample page at `/bpmn`. The page checks
+  `ControllerBase`'s `context.loginAccount` and returns GitBucket's standard
+  `Unauthorized` response to users who are not logged in.
+- The browser retrieves the Viewer JavaScript, CSS, and sample BPMN XML from
+  GitBucket's `/plugin-assets` route. There are no CDN or external runtime
+  dependencies.
+- The Viewer component is a reusable read-only module that has no dependency on
+  the GitBucket API and accepts DOM elements and a BPMN XML string.
+- The sample page is for integration checks. Retrieving files from Git
+  repositories is handled in Phase 4 and later.
 
-GitBucket 4.48.0 の `Plugin` API にある `controllers` と `assetsMappings` を使用し、
-静的リソースを `/plugin-assets/bpmn-plugin/` の名前空間に配置します。
-context path はサーバーから取得してページ内の asset URL に付加するため、
-GitBucket がサブパスで稼働する構成にも対応します。
+The plugin uses the `controllers` and `assetsMappings` extension points from the
+GitBucket 4.48.0 `Plugin` API. Static resources are placed under the
+`/plugin-assets/bpmn-plugin/` namespace. The context path is obtained from the
+server and appended to asset URLs in the page, supporting GitBucket deployments
+under a subpath.
 
-## 依存関係とライセンス
+## Dependencies and Licenses
 
-| 用途 | 固定バージョン |
+| Purpose | Pinned version |
 |---|---:|
 | bpmn-js Viewer | 18.33.1 |
 | Vite | 7.3.8 |
 | Vitest | 4.1.12 |
 | jsdom | 26.1.0 |
 
-`frontend/package-lock.json` で依存グラフを固定しています。bpmn-js は bpmn.io
-license で提供されます。配布物にはインストール済み npm package からコピーした
-`bpmn-js-LICENSE` を含め、bpmn-js 標準のロゴ・attribution 表示を CSS で隠さず残します。
+The dependency graph is pinned in `frontend/package-lock.json`. bpmn-js is
+provided under the bpmn.io license. The distribution includes `bpmn-js-LICENSE`,
+copied from the installed npm package, and retains the standard bpmn-js logo and
+attribution rather than hiding them with CSS.
 
-実行時に参照する JavaScript、スタイル、フォントは bpmn-js と Vite のローカル
-バンドルです。外部 CDN、外部スクリプト、inline script は使いません。将来 BPMN XML
-を受け取る機能を追加する際も、XML を HTML として挿入せず、表示テキストを DOM の
-`textContent` として扱う方針です。
+Runtime JavaScript, styles, and fonts are bundled locally from bpmn-js and Vite.
+There are no external CDNs, external scripts, or inline scripts. If BPMN XML
+input is added in the future, XML must not be inserted as HTML; displayed text
+must be handled through DOM `textContent`.
 
-## Frontend 構成
+## Frontend Structure
 
 ```text
 frontend/
@@ -55,9 +59,9 @@ frontend/
     copy-runtime-assets.mjs
 ```
 
-Vite は `assets/viewer.js` と `assets/viewer.css` を生成し、ビルド後スクリプトが
-サンプル fixture と bpmn-js license を dist に追加します。サンプルはテスト fixture
-をそのままコピーし、二重管理を避けています。
+Vite generates `assets/viewer.js` and `assets/viewer.css`. A post-build script
+adds the sample fixture and bpmn-js license to `dist`. The sample is copied
+directly from the test fixture to avoid maintaining duplicate content.
 
 ## Viewer API
 
@@ -67,18 +71,21 @@ await viewer.loadXML(xml);
 viewer.destroy();
 ```
 
-- `constructor(container)`: 指定要素に bpmn-js Viewer を初期化します。
-- `loadXML(xml)`: `importXML` で非同期に読み込み、成功時に viewport に fit します。
-  XML が不正な場合はコンテナに安全なテキストのエラーを表示し、Promise を reject
-  します。複数回の呼び出しは順番に処理され、先行する失敗の後も次のロードを行えます。
-- `destroy()`: Viewer とエラー表示要素を破棄します。繰り返し呼び出しても安全です。
+- `constructor(container)`: initializes a bpmn-js Viewer in the specified
+  element.
+- `loadXML(xml)`: loads XML asynchronously using `importXML` and fits the
+  viewport on success. If the XML is invalid, a safe text error is displayed
+  in the container and the Promise is rejected. Multiple calls are processed in
+  order, and a later load can proceed after an earlier failure.
+- `destroy()`: destroys the Viewer and error element. It is safe to call
+  repeatedly.
 
-編集・保存 API はありません。コンポーネントのエラー出力は `textContent` を使い、
-XML や parser error を HTML として評価しません。
+There is no editing or saving API. Errors are written with `textContent`; XML
+and parser errors are never evaluated as HTML.
 
-## ビルドとテスト
+## Build and Test
 
-Frontend のテスト:
+Frontend tests:
 
 ```shell
 cd frontend
@@ -87,54 +94,62 @@ npm test
 npm run build
 ```
 
-Scala テストと JAR 作成:
+Scala tests and JAR creation:
 
 ```shell
 sbt clean test assembly
 ```
 
-sbt の `Compile / resourceGenerators` は frontend 依存を `npm ci` で復元し、Vite を
-実行して `frontend/dist` を `bpmn-plugin/` 以下の managed resources にコピーします。
-このため手動コピーは不要です。生成物の `frontend/node_modules` と `frontend/dist` は
-Git 管理対象外であり、JAR には `node_modules` を含めません。
+sbt's `Compile / resourceGenerators` restores frontend dependencies with
+`npm ci`, runs Vite, and copies `frontend/dist` to managed resources under
+`bpmn-plugin/`. No manual copying is needed. Generated `frontend/node_modules`
+and `frontend/dist` directories are excluded from Git, and `node_modules` is
+not included in the JAR.
 
-Frontend の Vitest は Viewer API を mock し、初期化、XML import 呼び出し、エラー表示、
-連続ロード、破棄を検査します。これらの mock test はブラウザーでの実グラフィック描画を
-検証するものではありません。fixture は BPMN 2.0 model/DI 構造を持つサンプルです。
-今回の検証では bpmn-js 同梱の bpmn-moddle で有効 fixture 2 件を parse し、どちらも
-warning 0 件、invalid fixture は parse error になることを確認しました。
+Frontend Vitest tests mock the Viewer API and check initialization, XML import,
+error display, sequential loads, and destruction. These mock tests do not
+verify actual graphical rendering in a browser. The fixtures contain sample
+BPMN 2.0 model/DI structures. In the recorded verification, bpmn-js's bundled
+bpmn-moddle parsed two valid fixtures with zero warnings and reported a parse
+error for the invalid fixture.
 
-## GitBucket 統合確認ページ
+## GitBucket Integration Sample Page
 
-ログイン済みユーザーが `<context path>/bpmn/` を開くと、Scala controller が
-`<context path>/plugin-assets/bpmn-plugin/` 以下のビルド成果物を参照するページを返します。
-ページはサンプルを `fetch` して Viewer に渡し、読み込み状態とエラーを表示します。
+When a logged-in user opens `<context path>/bpmn/`, the Scala controller returns
+a page that references build artifacts under
+`<context path>/plugin-assets/bpmn-plugin/`. The page fetches the sample and
+passes it to the Viewer, displaying loading status and errors.
 
-ページ route はログインを要求します。plugin-assets servlet は GitBucket の静的 asset
-route であり、同梱 JS/CSS/サンプル XML は公開可能な静的データのみです。認証情報や
-リポジトリデータを含めません。
+The page route requires login. The plugin-assets servlet is GitBucket's static
+asset route; the bundled JavaScript, CSS, and sample XML contain only public
+static data and no credentials or repository data.
 
-## Runtime 検証
+## Runtime Verification
 
-GitBucket 4.48.0 を起動した実環境でページを開き、図が見えること、同一 context path
-配下から JS/CSS/sample が取得されること、ブラウザー console とサーバーログにエラーが
-ないことを確認してください。JAR の存在だけではブラウザー描画の検証になりません。
+In a running GitBucket 4.48.0 environment, open the page and verify that the
+diagram is visible, JavaScript/CSS/sample assets load from the same context
+path, and there are no browser-console or server-log errors. The presence of
+the JAR alone does not verify browser rendering.
 
-この実装環境では `127.0.0.1:8080` に GitBucket が起動していなかったため、ログイン後の
-ページ表示と実ブラウザー描画は未検証です。Frontend mock test、Scala test、JAR への
-resource 格納は確認済みです。配備先での手動確認は次のとおりです。
+GitBucket was not running at `127.0.0.1:8080` in the implementation
+environment, so the logged-in page and actual browser rendering were not
+verified. Frontend mock tests, Scala tests, and resources in the JAR were
+verified. For manual verification in a deployment environment:
 
-1. JAR を GitBucket 4.48.0 の `plugins` に配置し、再起動する。
-2. ログインして `<context path>/bpmn/` を開き、サンプル図が表示されることを確認する。
-3. Network panel で `/plugin-assets/bpmn-plugin/` 配下の JS、CSS、フォント、sample XML
-   が成功応答になることを確認する。
-4. 未ログインで `/bpmn/` を開いた場合に認証応答となること、console/server log に
-   plugin loading または描画エラーがないことを確認する。
+1. Place the JAR in the `plugins` directory of GitBucket 4.48.0 and restart it.
+2. Log in, open `<context path>/bpmn/`, and verify that the sample diagram
+   appears.
+3. In the Network panel, verify successful responses for JavaScript, CSS,
+   fonts, and sample XML under `/plugin-assets/bpmn-plugin/`.
+4. Open `/bpmn/` while logged out and verify an authorization response; check
+   the console and server log for plugin-loading or rendering errors.
 
-## Phase 4 への拡張
+## Extension in Phase 4
 
-Phase 4 では、GitBucket の repository routing または repository menu/controller extension
-を用い、ログイン済みユーザーの repository/file context と GitBucket の既存認可を維持した
-ファイル取得経路を追加します。取得した BPMN XML は現在の Viewer の `loadXML` API に渡せます。
-フロントエンドの Viewer は repository URL や GitBucket API を直接組み立てず、認可済みの
-ページ側から取得 XML を受け取る構成を保ちます。編集・保存は別要件として扱います。
+Phase 4 adds a file retrieval path using GitBucket repository routing or a
+repository menu/controller extension, while preserving the logged-in user's
+repository/file context and GitBucket's existing authorization. Retrieved BPMN
+XML can be passed to the current Viewer `loadXML` API. The frontend Viewer does
+not construct repository URLs or call the GitBucket API directly; it continues
+to receive retrieved XML from the authorized page. Editing and saving remain a
+separate requirement.

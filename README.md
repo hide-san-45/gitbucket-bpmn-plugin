@@ -1,24 +1,25 @@
 # gitbucket-bpmn-plugin
 
-GitBucket 4.48.0 向けの BPMN 2.0 プラグインです。リポジトリ内の `.bpmn` と
-`.bpmn20.xml` をファイル閲覧ページ上で読み取り専用表示し、図と XML ソースを切り替えられます。
-図はズーム、Fit/Reset、マウスドラッグによる移動に対応します。編集・保存機能はありません。
-統合用のサンプルページ `/bpmn/` も引き続き利用できます。
+A BPMN 2.0 plugin for GitBucket 4.48.0. It renders `.bpmn` and `.bpmn20.xml`
+files in repository file views as read-only diagrams and lets users switch
+between the diagram and XML source. Diagrams support zooming, fit/reset, and
+mouse-drag panning. Editing and saving are not supported. The integrated sample
+page at `/bpmn/` remains available.
 
-拡大率は 20%〜500% の範囲で、拡大・縮小ボタンまたは図にフォーカスした状態の
-`+` / `-` キーで変更できます。`Ctrl` + マウスホイールでもポインター位置を中心にズームし、
-`0` で100%に戻し、`f` で図全体を表示します。
+Zoom ranges from 20% to 500%. Use the zoom buttons or press `+` / `-` while the
+diagram is focused. `Ctrl` + mouse wheel zooms around the pointer, `0` resets
+zoom to 100%, and `f` fits the diagram to the viewport.
 
-## 必要環境
+## Requirements
 
-- Java 17 以降
-- sbt 1.13.0（`project/build.properties` で指定）
-- Node.js 20.19 以降、npm
+- Java 17 or later
+- sbt 1.13.0 (specified in `project/build.properties`)
+- Node.js 20.19 or later and npm
 - GitBucket 4.48.0
 
-## テストとビルド
+## Test and Build
 
-Frontend の単体テストとビルドを個別に実行する場合:
+To run the frontend tests and build separately:
 
 ```shell
 cd frontend
@@ -27,34 +28,40 @@ npm test
 npm run build
 ```
 
-プラグインのテストと JAR 作成:
+To test the plugin and create its JAR:
 
 ```shell
 sbt clean test assembly
 ```
 
-sbt は frontend の依存関係を `npm ci` で再現し、Viewer のビルド成果物を
-プラグインリソースへ自動で取り込みます。`node_modules` は JAR に含まれません。
-生成される JAR は次の場所です。
+sbt restores frontend dependencies with `npm ci` and automatically includes the
+Viewer build artifacts in the plugin resources. `node_modules` is not included
+in the JAR. The generated JAR is located at:
 
 ```text
 target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar
 ```
 
-## GitBucket での確認
+## Verify in GitBucket
 
-生成した JAR を GitBucket home の `plugins` ディレクトリへ配置し、GitBucket を
-再起動します。ログインした状態で次のページを開くと、同梱サンプル図を確認できます。
+Place the generated JAR in the `plugins` directory under the GitBucket home
+directory, then restart GitBucket. While logged in, open the following page to
+view the bundled sample diagram:
 
 ```text
 <GitBucket context path>/bpmn/
 ```
 
-ページは GitBucket のログイン状態を確認します。Viewer の JS、CSS、サンプル XML は
-GitBucket 4.48.0 の plugin-assets route から配信されます。
+The page checks the GitBucket login state. The Viewer JavaScript, CSS, and sample
+XML are served from the GitBucket 4.48.0 plugin-assets route.
 
-設計、認可、エラー処理、検証状況は
-[Phase 5 ブラウザー描画ドキュメント](./docs/phase5-bpmn-browser-rendering.md) を参照してください。
-Viewer コンポーネントの経緯は [Phase 3 統合ドキュメント](./docs/phase3-bpmn-js-integration.md) を参照してください。
-ズーム、パン、操作 UI の設計と検証状況は
-[Phase 6 ズーム・パン ドキュメント](./docs/phase6-zoom-pan.md) を参照してください。
+For design, authorization, error handling, and verification details, see the
+[Phase 5 browser rendering documentation](./docs/phase5-bpmn-browser-rendering.md).
+For the Viewer component background, see the
+[Phase 3 integration documentation](./docs/phase3-bpmn-js-integration.md).
+For the design and verification of zoom, pan, and controls, see the
+[Phase 6 zoom and pan documentation](./docs/phase6-zoom-pan.md).
+
+## License
+
+This project is licensed under the Apache License 2.0. See [LICENSE](./LICENSE).

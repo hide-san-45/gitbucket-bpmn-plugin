@@ -12,7 +12,7 @@ class BpmnViewerController extends ControllerBase {
 
       contentType = "text/html; charset=utf-8"
       s"""<!doctype html>
-         |<html lang="ja">
+         |<html lang="en">
          |<head>
          |  <meta charset="utf-8">
          |  <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,7 +23,7 @@ class BpmnViewerController extends ControllerBase {
          |<body>
          |  <main class="bpmn-sample-page">
          |    <h1>BPMN Viewer</h1>
-         |    <p id="bpmn-status" role="status" aria-live="polite">図を読み込み中です。</p>
+         |    <p id="bpmn-status" role="status" aria-live="polite">Loading BPMN diagram...</p>
          |    <div id="bpmn-canvas" class="bpmn-canvas"></div>
          |  </main>
          |  <script type="module" src="$assetBase/assets/viewer.js"></script>

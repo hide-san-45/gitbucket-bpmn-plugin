@@ -15,7 +15,7 @@ class PluginSpec extends AnyFunSuite {
 
   test("detects BPMN file extensions case-insensitively without matching other XML files") {
     assert(BpmnFileType.isSupported("process.bpmn"))
-    assert(BpmnFileType.isSupported("nested/プロセス.BPMN"))
+    assert(BpmnFileType.isSupported("nested/process.BPMN"))
     assert(BpmnFileType.isSupported("process.bpmn20.xml"))
     assert(BpmnFileType.isSupported("process.BPMN20.XML"))
     assert(!BpmnFileType.isSupported("process.xml"))

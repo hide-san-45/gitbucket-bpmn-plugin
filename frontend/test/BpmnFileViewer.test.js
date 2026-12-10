@@ -25,7 +25,9 @@ function encodeXml(xml) {
   return btoa(String.fromCharCode(...bytes));
 }
 
-function createViewerRoot(xml = '<bpmn:definitions>日本語</bpmn:definitions>') {
+function createViewerRoot(xml = (
+  '<bpmn:definitions><bpmn:process id="Process_1" name="日本語のプロセス"/></bpmn:definitions>'
+)) {
   const root = document.createElement('section');
   root.innerHTML = `
     <div role="tablist">
@@ -53,17 +55,24 @@ describe('BpmnFileViewer', () => {
     failures.length = 0;
   });
 
-  it('switches modes and displays XML as text without interpreting markup', async () => {
-    const xml = '<bpmn:definitions><script>危険</script></bpmn:definitions>';
+  it('shows English mode controls and preserves BPMN XML text without interpreting markup', async () => {
+    const xml = (
+      '<bpmn:definitions><bpmn:process id="Process_1" name="日本語のプロセス"/>'
+      + '<script>危険</script></bpmn:definitions>'
+    );
     const root = createViewerRoot(xml);
     document.body.appendChild(root);
 
     mountBpmnFileViewer(root);
+    expect(root.querySelector('[data-bpmn-status]').textContent).toBe('Loading BPMN diagram...');
     await Promise.resolve();
 
     const diagram = root.querySelector('[data-bpmn-diagram]');
     const source = root.querySelector('[data-bpmn-source]');
+    expect(root.querySelector('[data-bpmn-status]').textContent).toBe('BPMN diagram loaded.');
     expect(root.querySelector('[data-bpmn-fallback]').hidden).toBe(true);
+    expect([...root.querySelectorAll('[data-bpmn-mode]')].map((button) => button.textContent))
+      .toEqual(['Diagram', 'Source']);
     const [diagramTab, sourceTab] = root.querySelectorAll('[data-bpmn-mode]');
 
     expect(instances[0].loadXML).toHaveBeenCalledWith(xml);
@@ -96,11 +105,25 @@ describe('BpmnFileViewer', () => {
     await Promise.resolve();
 
     expect(root.querySelector('[data-bpmn-status]').textContent)
-      .toContain('ソース表示を利用できます');
+      .toBe('Failed to render the BPMN diagram. You can still view the source.');
     root.querySelector('[data-bpmn-mode="source"]').click();
     expect(root.querySelector('[data-bpmn-source]').hidden).toBe(false);
     expect(root.querySelector('[data-bpmn-status]').textContent)
       .not.toContain('parser internals');
+    logError.mockRestore();
+  });
+
+  it('shows an English error when the BPMN file cannot be loaded', () => {
+    const root = createViewerRoot();
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    root.querySelector('[data-bpmn-xml]').textContent = '!';
+    document.body.appendChild(root);
+
+    mountBpmnFileViewer(root);
+
+    expect(root.querySelector('[data-bpmn-status]').textContent)
+      .toBe('Failed to load the BPMN file.');
+    expect(instances).toHaveLength(0);
     logError.mockRestore();
   });
 
