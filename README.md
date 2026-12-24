@@ -39,7 +39,7 @@ Viewer build artifacts in the plugin resources. `node_modules` is not included
 in the JAR. The generated JAR is located at:
 
 ```text
-target/scala-2.13/gitbucket-bpmn-plugin_2.13-0.1.0-SNAPSHOT.jar
+target/scala-2.13/gitbucket-bpmn-plugin-0.1.0.jar
 ```
 
 ## Verify in GitBucket
