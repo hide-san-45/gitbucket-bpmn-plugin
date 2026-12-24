@@ -31,5 +31,10 @@ Compile / resourceGenerators += Def.task {
   val resourceDirectory = (Compile / resourceManaged).value / "bpmn-plugin"
   IO.delete(resourceDirectory)
   IO.copyDirectory(frontendOutput, resourceDirectory)
+  IO.copyFile(baseDirectory.value / "THIRD_PARTY_LICENSES.md", resourceDirectory / "THIRD_PARTY_LICENSES.md")
+  val thirdPartyLicenseDirectory = baseDirectory.value / "THIRD_PARTY_LICENSES"
+  if (thirdPartyLicenseDirectory.isDirectory) {
+    IO.copyDirectory(thirdPartyLicenseDirectory, resourceDirectory / "THIRD_PARTY_LICENSES")
+  }
   (resourceDirectory ** "*").get.filter(_.isFile)
 }.taskValue
