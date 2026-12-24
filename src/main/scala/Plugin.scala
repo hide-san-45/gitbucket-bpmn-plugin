@@ -7,7 +7,7 @@ class Plugin extends gitbucket.core.plugin.Plugin {
   override val versions = List(new Version("0.1.0"))
 
   override val controllers = Seq(
-    "/bpmn" -> new BpmnViewerController
+    "/bpmn/*" -> new BpmnViewerController
   )
 
   override val renderers = Seq(
