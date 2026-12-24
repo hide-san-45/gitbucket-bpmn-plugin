@@ -65,3 +65,5 @@ For the design and verification of zoom, pan, and controls, see the
 ## License
 
 This project is licensed under the Apache License 2.0. See [LICENSE](./LICENSE).
+Third-party dependency names, versions, licenses, and bundled notices are documented in
+[THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
